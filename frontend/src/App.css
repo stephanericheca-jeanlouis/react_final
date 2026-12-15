@@ -362,3 +362,115 @@ h1{
   color: #666;
   margin-left: 6px;
 }
+
+.nav-user{
+  margin-left: 40px;
+  font-weight: bold;
+  color: #6f6df1;
+}
+
+.btn-deconnexion{
+  margin-left: 16px;
+  background-color: transparent;
+  border: 1px solid #888;
+  border-radius: 5px;
+  padding: 5px 12px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.btn-deconnexion:hover{
+  background-color: #e6e3e3;
+}
+
+.accueil{
+  width: 80%;
+  margin: 50px auto;
+  text-align: center;
+}
+
+.accueil-titre{
+  font-size: 34px;
+  margin-bottom: 10px;
+}
+
+.accueil-intro{
+  font-size: 18px;
+  color: #444;
+  margin-bottom: 40px;
+}
+
+.accueil-cartes{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  text-align: left;
+}
+
+.accueil-carte{
+  display: block;
+  background-color: aliceblue;
+  border-radius: 10px;
+  padding: 20px;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid transparent;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.accueil-carte:hover{
+  border-color: #6f6df1;
+  transform: translateY(-2px);
+}
+
+.accueil-carte h2{
+  margin: 0 0 8px;
+  font-size: 22px;
+  color: #6f6df1;
+}
+
+.accueil-carte p{
+  margin: 0;
+  font-size: 15px;
+  color: #555;
+}
+
+.accueil-cta{
+  display: inline-block;
+  text-decoration: none;
+  margin-top: 10px;
+}
+
+.login-page{
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 60px 20px;
+}
+
+.login-carte{
+  background-color: aliceblue;
+  padding: 28px 30px;
+  border-radius: 10px;
+  width: 400px;
+  max-width: 100%;
+}
+
+.login-carte h1{
+  margin: 0 0 6px;
+  font-size: 26px;
+}
+
+.login-sous-titre{
+  margin: 0 0 20px;
+  color: #555;
+  font-size: 15px;
+}
+
+.login-carte .boutons{
+  justify-content: stretch;
+}
+
+.login-carte .boutons .btn-principal{
+  flex: 1;
+}

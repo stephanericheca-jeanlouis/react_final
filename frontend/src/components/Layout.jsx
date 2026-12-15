@@ -1,6 +1,18 @@
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useNavigate, useLocation } from 'react-router'
+import { useAuth } from '../context/useAuth'
 
 function Layout() {
+  const { utilisateur, deconnecter } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  const seDeconnecter = () => {
+    deconnecter()
+    navigate('/login')
+  }
+
+  const surLogin = location.pathname === '/login'
+
   return (
     <div className="entete">
       <header>
@@ -8,10 +20,20 @@ function Layout() {
           <h1>Gestion Hopital</h1>
         </Link>
         <nav>
-          <NavLink to="/patients" className="nav-link">Patients</NavLink>
-          <NavLink to="/consultations" className="nav-link">Consultations</NavLink>
-          <NavLink to="/prescriptions" className="nav-link">Prescriptions</NavLink>
-          <NavLink to="/utilisateurs" className="nav-link">Utilisateurs</NavLink>
+          {utilisateur ? (
+            <>
+              <NavLink to="/patients" className="nav-link">Patients</NavLink>
+              <NavLink to="/consultations" className="nav-link">Consultations</NavLink>
+              <NavLink to="/prescriptions" className="nav-link">Prescriptions</NavLink>
+              <NavLink to="/utilisateurs" className="nav-link">Utilisateurs</NavLink>
+              <span className="nav-user">{utilisateur.nomUtilisateur}</span>
+              <button type="button" className="btn-deconnexion" onClick={seDeconnecter}>
+                Déconnexion
+              </button>
+            </>
+          ) : (
+            !surLogin && <NavLink to="/login" className="nav-link">Connexion</NavLink>
+          )}
         </nav>
       </header>
     </div>
