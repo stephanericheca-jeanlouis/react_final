@@ -171,3 +171,194 @@ h1{
 .pagination button:disabled{
   cursor: default;
 }
+
+.vide{
+  text-align: center;
+  color: #666;
+}
+
+.message{
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+.message.succes{
+  background-color: #dff3e4;
+  border: 1px solid #8fc9a0;
+  color: #1f5c32;
+}
+
+.message.erreur{
+  background-color: #fde2e1;
+  border: 1px solid #f0a19d;
+  color: #8a1c17;
+}
+
+.modal-fond{
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 10;
+}
+
+.modal{
+  width: 560px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: aliceblue;
+  border-radius: 10px;
+  padding: 16px 20px 20px;
+}
+
+.modal-entete{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #b9b6b6;
+}
+
+.modal-entete h2{
+  margin: 0;
+  font-size: 24px;
+}
+
+.modal-fermer{
+  background: transparent;
+  border: none;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  color: #555;
+}
+
+.modal-fermer:hover{
+  color: black;
+}
+
+.formulaire label{
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  margin-bottom: 12px;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.formulaire .ligne{
+  display: flex;
+  gap: 14px;
+}
+
+.formulaire input,
+.formulaire select{
+  font: inherit;
+  font-weight: normal;
+  font-size: 16px;
+  padding: 6px 8px;
+  border: 1px solid #999;
+  border-radius: 4px;
+  background-color: white;
+}
+
+.formulaire input:focus,
+.formulaire select:focus{
+  outline: 2px solid #6f6df1;
+  border-color: #6f6df1;
+}
+
+.confirmation{
+  font-size: 17px;
+  margin: 0 0 16px;
+}
+
+.boutons{
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.btn-principal,
+.btn-secondaire,
+.btn-danger{
+  font-size: 16px;
+  padding: 6px 16px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.btn-principal{
+  background-color: black;
+  color: aliceblue;
+  border: 1px solid black;
+}
+
+.btn-principal:hover{
+  background-color: #333;
+}
+
+.btn-secondaire{
+  background-color: transparent;
+  border: 1px solid #888;
+}
+
+.btn-secondaire:hover{
+  background-color: #e6e3e3;
+}
+
+.btn-danger{
+  background-color: rgb(220, 38, 32);
+  color: white;
+  border: 1px solid rgb(220, 38, 32);
+}
+
+.btn-danger:hover{
+  background-color: rgb(190, 28, 22);
+}
+
+.btn-principal:disabled,
+.btn-secondaire:disabled,
+.btn-danger:disabled{
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 600px){
+  .formulaire .ligne{
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+.formulaire textarea{
+  font: inherit;
+  font-weight: normal;
+  font-size: 16px;
+  padding: 6px 8px;
+  border: 1px solid #999;
+  border-radius: 4px;
+  background-color: white;
+  resize: vertical;
+}
+
+.formulaire textarea:focus{
+  outline: 2px solid #6f6df1;
+  border-color: #6f6df1;
+}
+
+.aide{
+  font-weight: normal;
+  font-size: 13px;
+  color: #666;
+  margin-left: 6px;
+}
