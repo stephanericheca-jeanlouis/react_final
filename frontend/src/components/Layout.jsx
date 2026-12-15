@@ -23,6 +23,7 @@ function Layout() {
           {utilisateur ? (
             <>
               <NavLink to="/patients" className="nav-link">Patients</NavLink>
+              <NavLink to="/medecins" className="nav-link">Médecins</NavLink>
               <NavLink to="/consultations" className="nav-link">Consultations</NavLink>
               <NavLink to="/prescriptions" className="nav-link">Prescriptions</NavLink>
               <NavLink to="/utilisateurs" className="nav-link">Utilisateurs</NavLink>

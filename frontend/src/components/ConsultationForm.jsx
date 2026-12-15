@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { formatDate } from '../formatDate'
 
 const vide = {
-  Id_Patient: '', Nom_Prenom_medecin: '', Telephone: '',
-  Poids: '', Taille_cm: '', Diagnostique: '', Date_Consultation: ''
+  Id_Patient: '', Code_Med: '', Telephone: '',
+  Poids: '', Taille_cm: '', Diagnostique: '', Date_Consultation: '', Frais: ''
 }
 
 function ConsultationForm({ consultation, patients, medecins, envoi, erreur, onSubmit, onCancel }) {
@@ -11,41 +11,25 @@ function ConsultationForm({ consultation, patients, medecins, envoi, erreur, onS
     consultation
       ? {
           Id_Patient: consultation.Id_Patient ?? '',
-          Nom_Prenom_medecin: consultation.Nom_Prenom_medecin ?? '',
+          Code_Med: consultation.Code_Med ?? '',
           Telephone: consultation.Telephone ?? '',
           Poids: consultation.Poids ?? '',
           Taille_cm: consultation.Taille_cm ?? '',
           Diagnostique: consultation.Diagnostique ?? '',
-          Date_Consultation: formatDate(consultation.Date_Consultation)
+          Date_Consultation: formatDate(consultation.Date_Consultation),
+          Frais: consultation.Frais ?? ''
         }
       : vide
   )
 
-  const medecinConnu =
-    form.Nom_Prenom_medecin !== '' && medecins.includes(form.Nom_Prenom_medecin)
-  const [autreMedecin, setAutreMedecin] = useState(
-    Boolean(consultation && form.Nom_Prenom_medecin && !medecinConnu)
-  )
-
   const changer = e => setForm({ ...form, [e.target.name]: e.target.value })
-
-  const changerChoixMedecin = e => {
-    const v = e.target.value
-    if (v === '__autre__') {
-      setAutreMedecin(true)
-      setForm({ ...form, Nom_Prenom_medecin: '' })
-    } else {
-      setAutreMedecin(false)
-      setForm({ ...form, Nom_Prenom_medecin: v })
-    }
-  }
 
   const soumettre = e => {
     e.preventDefault()
     onSubmit({
       ...form,
       Id_Patient: Number(form.Id_Patient),
-      Nom_Prenom_medecin: form.Nom_Prenom_medecin.trim(),
+      Code_Med: form.Code_Med || null,
       Telephone: form.Telephone.trim(),
       Diagnostique: form.Diagnostique.trim()
     })
@@ -53,46 +37,36 @@ function ConsultationForm({ consultation, patients, medecins, envoi, erreur, onS
 
   return (
     <form className="formulaire" onSubmit={soumettre}>
-      <label>
-        Patient
-        <select name="Id_Patient" value={form.Id_Patient} onChange={changer} required autoFocus>
-          <option value="">Choisir un patient</option>
-          {patients.map(p => (
-            <option key={p.Id_Patient} value={p.Id_Patient}>
-              {p.Nom} {p.Prenom}
-            </option>
-          ))}
-        </select>
-      </label>
       <div className="ligne">
         <label>
+          Patient
+          <select name="Id_Patient" value={form.Id_Patient} onChange={changer} required autoFocus>
+            <option value="">Choisir un patient</option>
+            {patients.map(p => (
+              <option key={p.Id_Patient} value={p.Id_Patient}>{p.Nom} {p.Prenom}</option>
+            ))}
+          </select>
+        </label>
+        <label>
           Médecin
-          <select
-            value={autreMedecin ? '__autre__' : form.Nom_Prenom_medecin}
-            onChange={changerChoixMedecin}
-            required={!autreMedecin}
-          >
+          <select name="Code_Med" value={form.Code_Med} onChange={changer} required>
             <option value="">Choisir un médecin</option>
             {medecins.map(m => (
-              <option key={m} value={m}>{m}</option>
+              <option key={m.Code_Med} value={m.Code_Med}>
+                {m.Nom} {m.Prenom}{m.Specialite ? ` — ${m.Specialite}` : ''}
+              </option>
             ))}
-            <option value="__autre__">Autre (saisir un nouveau)</option>
           </select>
-          {autreMedecin && (
-            <input
-              name="Nom_Prenom_medecin"
-              value={form.Nom_Prenom_medecin}
-              onChange={changer}
-              maxLength={100}
-              placeholder="Nom et prénom du médecin"
-              required
-              style={{ marginTop: 6 }}
-            />
-          )}
         </label>
+      </div>
+      <div className="ligne">
         <label>
           Téléphone
           <input name="Telephone" type="tel" value={form.Telephone} onChange={changer} maxLength={15} required />
+        </label>
+        <label>
+          Date
+          <input name="Date_Consultation" type="date" value={form.Date_Consultation} onChange={changer} required={Boolean(consultation)} />
         </label>
       </div>
       <div className="ligne">
@@ -105,8 +79,8 @@ function ConsultationForm({ consultation, patients, medecins, envoi, erreur, onS
           <input name="Taille_cm" type="number" step="0.1" min="0" value={form.Taille_cm} onChange={changer} />
         </label>
         <label>
-          Date
-          <input name="Date_Consultation" type="date" value={form.Date_Consultation} onChange={changer} required={Boolean(consultation)} />
+          Frais (HTG)
+          <input name="Frais" type="number" step="0.01" min="0" value={form.Frais} onChange={changer} />
         </label>
       </div>
       <label>

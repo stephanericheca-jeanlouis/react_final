@@ -8,6 +8,7 @@ app.use(express.json())
 
 app.use('/api/utilisateurs', require('./routes/utilisateur'))
 app.use('/api/patients', require('./routes/patient'))
+app.use('/api/medecins', require('./routes/medecin'))
 app.use('/api/consultations', require('./routes/consultation'))
 app.use('/api/prescriptions', require('./routes/prescription'))
 

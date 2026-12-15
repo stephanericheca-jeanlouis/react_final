@@ -122,7 +122,7 @@ function Prescription({ apiUrl }) {
               <tr key={`${p.no_consultation}-${p.prescription}`}>
                 <td>{(pageCourante - 1) * limit + i + 1}</td>
                 <td>{p.Nom} {p.Prenom}</td>
-                <td>{p.Nom_Prenom_medecin}</td>
+                <td>{p.Nom_medecin ? `${p.Nom_medecin} ${p.Prenom_medecin}` : p.Nom_Prenom_medecin || '—'}</td>
                 <td>{p.Diagnostique}</td>
                 <td>{p.prescription}</td>
                 <td>{formatDate(p.Date_Consultation)}</td>

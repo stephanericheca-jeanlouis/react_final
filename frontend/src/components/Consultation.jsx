@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Affiche from './Affiche'
 import Actions from './Actions'
 import Pagination from './Pagination'
@@ -17,6 +17,7 @@ async function lireErreur(res) {
 function Consultation({ apiUrl }) {
   const [data, setData] = useState([])
   const [patients, setPatients] = useState([])
+  const [medecins, setMedecins] = useState([])
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState(5)
   const [chargement, setChargement] = useState(true)
@@ -43,6 +44,10 @@ function Consultation({ apiUrl }) {
       .then(res => res.ok ? res.json() : [])
       .then(setPatients)
       .catch(() => setPatients([]))
+    fetch(apiUrl + "/medecins")
+      .then(res => res.ok ? res.json() : [])
+      .then(setMedecins)
+      .catch(() => setMedecins([]))
   }, [apiUrl, charger])
 
   useEffect(() => {
@@ -50,11 +55,6 @@ function Consultation({ apiUrl }) {
     const t = setTimeout(() => setSucces(''), 3500)
     return () => clearTimeout(t)
   }, [succes])
-
-  const medecins = useMemo(
-    () => Array.from(new Set(data.map(c => c.Nom_Prenom_medecin).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fr')),
-    [data]
-  )
 
   const totalPages = Math.max(1, Math.ceil(data.length / limit))
   const pageCourante = Math.min(page, totalPages)
@@ -112,9 +112,9 @@ function Consultation({ apiUrl }) {
         <table>
           <thead>
             <tr>
-              <th>#</th><th>Patient</th><th>Medecin</th><th>Telephone</th>
+              <th>#</th><th>Patient</th><th>Médecin</th><th>Spécialité</th><th>Téléphone</th>
               <th>Poids</th><th>Taille</th><th>Diagnostique</th>
-              <th>Date Consultation</th><th>Actions</th>
+              <th>Date Consultation</th><th>Frais</th><th>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -122,17 +122,19 @@ function Consultation({ apiUrl }) {
               <tr key={c.no_Consultation}>
                 <td>{(pageCourante - 1) * limit + i + 1}</td>
                 <td>{c.Nom} {c.Prenom}</td>
-                <td>{c.Nom_Prenom_medecin}</td>
+                <td>{c.Nom_medecin ? `${c.Nom_medecin} ${c.Prenom_medecin}` : c.Nom_Prenom_medecin || '—'}</td>
+                <td>{c.Specialite_medecin || '—'}</td>
                 <td>{c.Telephone}</td>
                 <td>{c.Poids}</td>
                 <td>{c.Taille_cm}</td>
                 <td>{c.Diagnostique}</td>
                 <td>{formatDate(c.Date_Consultation)}</td>
+                <td>{c.Frais != null ? Number(c.Frais).toFixed(2) : '—'}</td>
                 <Actions onEdit={() => ouvrirEdition(c)} onDelete={() => { setErreurAction(''); setASupprimer(c) }} />
               </tr>
             ))}
             {!chargement && !erreurListe && data.length === 0 && (
-              <tr><td colSpan={9} className="vide">Aucune consultation enregistrée.</td></tr>
+              <tr><td colSpan={11} className="vide">Aucune consultation enregistrée.</td></tr>
             )}
           </tbody>
         </table>

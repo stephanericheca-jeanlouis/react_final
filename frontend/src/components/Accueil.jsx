@@ -3,6 +3,7 @@ import { useAuth } from '../context/useAuth'
 
 const cartes = [
   { to: '/patients', titre: 'Patients', texte: 'Enregistrer et gérer les patients de l\'hôpital.' },
+  { to: '/medecins', titre: 'Médecins', texte: 'Gérer les médecins et leurs spécialités.' },
   { to: '/consultations', titre: 'Consultations', texte: 'Suivre les consultations et les diagnostiques.' },
   { to: '/prescriptions', titre: 'Prescriptions', texte: 'Noter et modifier les prescriptions médicales.' },
   { to: '/utilisateurs', titre: 'Utilisateurs', texte: 'Gérer les comptes du personnel.' }
