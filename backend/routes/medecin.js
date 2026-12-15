@@ -1,6 +1,10 @@
 const express = require('express')
 const router = express.Router()
 const db = require('../db')
+const { requireAuth, requireRole } = require('../middleware/auth')
+const { validerMedecin } = require('../validators')
+
+router.use(requireAuth)
 
 router.get('/', (req, res) => {
   const { specialite } = req.query
@@ -27,7 +31,10 @@ router.get('/:Code_Med', (req, res) => {
   })
 })
 
-router.post('/', (req, res) => {
+router.post('/', requireRole('admin'), (req, res) => {
+  const _v = validerMedecin(req.body)
+  if (_v) return res.status(400).json({ error: _v })
+
   const { Code_Med, Nom, Prenom, Specialite, Tel } = req.body
   if (!Code_Med || !Nom || !Prenom) {
     return res.status(400).json({ error: 'Code, nom et prénom sont obligatoires.' })
@@ -47,7 +54,10 @@ router.post('/', (req, res) => {
   })
 })
 
-router.put('/:Code_Med', (req, res) => {
+router.put('/:Code_Med', requireRole('admin'), (req, res) => {
+  const _v = validerMedecin(req.body, true)
+  if (_v) return res.status(400).json({ error: _v })
+
   const { Nom, Prenom, Specialite, Tel } = req.body
   const sql = 'UPDATE medecin SET Nom = ?, Prenom = ?, Specialite = ?, Tel = ? WHERE Code_Med = ?'
   db.query(sql, [Nom, Prenom, Specialite || null, Tel || null, req.params.Code_Med], (err, result) => {
@@ -61,7 +71,7 @@ router.put('/:Code_Med', (req, res) => {
   })
 })
 
-router.delete('/:Code_Med', (req, res) => {
+router.delete('/:Code_Med', requireRole('admin'), (req, res) => {
   db.query('DELETE FROM medecin WHERE Code_Med = ?', [req.params.Code_Med], (err, result) => {
     if (err) return res.status(500).json({ error: err.message })
     if (result.affectedRows === 0) return res.status(404).json({ error: 'Médecin introuvable' })

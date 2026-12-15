@@ -474,3 +474,38 @@ h1{
 .login-carte .boutons .btn-principal{
   flex: 1;
 }
+
+.recherche{
+  margin: 12px 0;
+}
+
+.recherche input{
+  width: 100%;
+  max-width: 320px;
+  font: inherit;
+  font-size: 15px;
+  padding: 6px 10px;
+  border: 1px solid #999;
+  border-radius: 5px;
+  background-color: white;
+}
+
+.recherche input:focus{
+  outline: 2px solid #6f6df1;
+  border-color: #6f6df1;
+}
+
+th.tri{
+  cursor: pointer;
+  user-select: none;
+}
+
+th.tri:hover{
+  background-color: #222;
+}
+
+.tri-indicateur{
+  display: inline-block;
+  min-width: 14px;
+  color: #c9c6ff;
+}

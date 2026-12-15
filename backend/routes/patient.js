@@ -1,6 +1,10 @@
 const express = require('express')
 const router = express.Router()
 const db = require('../db')
+const { requireAuth, requireRole } = require('../middleware/auth')
+const { validerPatient } = require('../validators')
+
+router.use(requireAuth)
 
 router.get('/', (req, res) => {
   const { Sexe } = req.query
@@ -28,7 +32,10 @@ router.get('/:Id_Patient', (req, res) => {
   })
 })
 
-router.post('/', (req, res) => {
+router.post('/', requireRole('admin','medecin','secretaire'), (req, res) => {
+  const _v = validerPatient(req.body)
+  if (_v) return res.status(400).json({ error: _v })
+
   const { Nom, Prenom, Sexe, Tel, Adresse, Email, Date_enregistrement } = req.body
   const dateEnreg = Date_enregistrement || new Date().toISOString().slice(0, 10)
   const sql =
@@ -50,7 +57,10 @@ router.post('/', (req, res) => {
   })
 })
 
-router.put('/:Id_Patient', (req, res) => {
+router.put('/:Id_Patient', requireRole('admin','medecin','secretaire'), (req, res) => {
+  const _v = validerPatient(req.body, true)
+  if (_v) return res.status(400).json({ error: _v })
+
   const { Id_Patient } = req.params
   const { Nom, Prenom, Sexe, Tel, Adresse, Email, Date_enregistrement } = req.body
   const sql =
@@ -77,7 +87,7 @@ router.put('/:Id_Patient', (req, res) => {
   )
 })
 
-router.delete('/:Id_Patient', (req, res) => {
+router.delete('/:Id_Patient', requireRole('admin','medecin','secretaire'), (req, res) => {
   const { Id_Patient } = req.params
   db.query('DELETE FROM patient WHERE Id_Patient = ?', [Number(Id_Patient)], (err, result) => {
     if (err) return res.status(500).json({ error: err.message })

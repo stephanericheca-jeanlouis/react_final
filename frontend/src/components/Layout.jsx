@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate, useLocation } from 'react-router'
 import { useAuth } from '../context/useAuth'
+import { estAdmin } from '../droits'
 
 function Layout() {
   const { utilisateur, deconnecter } = useAuth()
@@ -26,7 +27,10 @@ function Layout() {
               <NavLink to="/medecins" className="nav-link">Médecins</NavLink>
               <NavLink to="/consultations" className="nav-link">Consultations</NavLink>
               <NavLink to="/prescriptions" className="nav-link">Prescriptions</NavLink>
-              <NavLink to="/utilisateurs" className="nav-link">Utilisateurs</NavLink>
+              {estAdmin(utilisateur.role) && (
+                <NavLink to="/utilisateurs" className="nav-link">Utilisateurs</NavLink>
+              )}
+              <NavLink to="/profil" className="nav-link">Profil</NavLink>
               <span className="nav-user">{utilisateur.nomUtilisateur}</span>
               <button type="button" className="btn-deconnexion" onClick={seDeconnecter}>
                 Déconnexion

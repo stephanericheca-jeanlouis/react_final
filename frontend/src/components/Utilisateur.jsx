@@ -1,20 +1,27 @@
 import { useState, useEffect, useCallback } from 'react'
+import { apiFetch } from '../api'
+import { useAuth } from '../context/useAuth'
+import { peutEcrire } from '../droits'
+import { useTable } from '../useTable'
 import Affiche from './Affiche'
 import Actions from './Actions'
 import Pagination from './Pagination'
 import Modal from './Modal'
 import ConfirmerSuppression from './ConfirmerSuppression'
 import UtilisateurForm from './UtilisateurForm'
+import Recherche from './Recherche'
+import Tete from './Tete'
 
 async function lireErreur(res) {
   const corps = await res.json().catch(() => null)
   return corps?.error || `Erreur ${res.status}`
 }
 
-function Utilisateur({ apiUrl }) {
+function Utilisateur() {
+  const { utilisateur } = useAuth()
+  const peutModifier = peutEcrire('utilisateur', utilisateur?.role)
+
   const [data, setData] = useState([])
-  const [page, setPage] = useState(1)
-  const [limit, setLimit] = useState(5)
   const [chargement, setChargement] = useState(true)
   const [erreurListe, setErreurListe] = useState('')
 
@@ -25,29 +32,26 @@ function Utilisateur({ apiUrl }) {
   const [erreurAction, setErreurAction] = useState('')
   const [succes, setSucces] = useState('')
 
+  const t = useTable(data, { champsRecherche: ['nomUtilisateur', 'role'] })
+
   const charger = useCallback(() => {
-    return fetch(apiUrl + "/utilisateurs")
+    return apiFetch('/utilisateurs')
       .then(res => { if (!res.ok) throw new Error(); return res.json() })
       .then(json => { setData(json); setErreurListe('') })
       .catch(() => setErreurListe("Impossible de charger les utilisateurs. Vérifiez que le serveur est démarré."))
       .finally(() => setChargement(false))
-  }, [apiUrl])
+  }, [])
 
   useEffect(() => { charger() }, [charger])
 
   useEffect(() => {
     if (!succes) return
-    const t = setTimeout(() => setSucces(''), 3500)
-    return () => clearTimeout(t)
+    const id = setTimeout(() => setSucces(''), 3500)
+    return () => clearTimeout(id)
   }, [succes])
-
-  const totalPages = Math.max(1, Math.ceil(data.length / limit))
-  const pageCourante = Math.min(page, totalPages)
-  const paginated = data.slice((pageCourante - 1) * limit, pageCourante * limit)
 
   const ouvrirAjout = () => { setEnEdition(null); setErreurAction(''); setFormOuvert(true) }
   const ouvrirEdition = u => { setEnEdition(u); setErreurAction(''); setFormOuvert(true) }
-
   const fermer = useCallback(() => {
     if (envoi) return
     setFormOuvert(false); setEnEdition(null); setASupprimer(null); setErreurAction('')
@@ -56,14 +60,12 @@ function Utilisateur({ apiUrl }) {
   const enregistrer = async valeurs => {
     setEnvoi(true); setErreurAction('')
     try {
-      const res = await fetch(
-        enEdition ? `${apiUrl}/utilisateurs/${enEdition.Id_Utilisateur}` : `${apiUrl}/utilisateurs`,
-        { method: enEdition ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(valeurs) }
-      )
+      const res = await apiFetch(enEdition ? `/utilisateurs/${enEdition.Id_Utilisateur}` : '/utilisateurs',
+        { method: enEdition ? 'PUT' : 'POST', body: JSON.stringify(valeurs) })
       if (!res.ok) throw new Error(await lireErreur(res))
       setSucces(enEdition ? 'Utilisateur modifié avec succès.' : 'Utilisateur ajouté avec succès.')
       setFormOuvert(false); setEnEdition(null)
-      if (!enEdition) setPage(1)
+      if (!enEdition) t.setPage(1)
       await charger()
     } catch (err) {
       setErreurAction(err.message === 'Failed to fetch' ? 'Le serveur ne répond pas.' : err.message)
@@ -73,7 +75,7 @@ function Utilisateur({ apiUrl }) {
   const supprimer = async () => {
     setEnvoi(true); setErreurAction('')
     try {
-      const res = await fetch(`${apiUrl}/utilisateurs/${aSupprimer.Id_Utilisateur}`, { method: 'DELETE' })
+      const res = await apiFetch(`/utilisateurs/${aSupprimer.Id_Utilisateur}`, { method: 'DELETE' })
       if (!res.ok) throw new Error(await lireErreur(res))
       setSucces('Utilisateur supprimé.'); setASupprimer(null)
       await charger()
@@ -82,13 +84,16 @@ function Utilisateur({ apiUrl }) {
     } finally { setEnvoi(false) }
   }
 
+  const nbColonnes = peutModifier ? 4 : 3
+
   return (
     <div className="container">
       <div className="titre">
         <h1>Utilisateurs</h1>
-        <button className="btn-ajout" title="Ajouter" aria-label="Ajouter un utilisateur" onClick={ouvrirAjout}>+</button>
+        {peutModifier && <button className="btn-ajout" title="Ajouter" aria-label="Ajouter un utilisateur" onClick={ouvrirAjout}>+</button>}
       </div>
-      <Affiche limit={limit} setLimit={setLimit} setPage={setPage} />
+      <Recherche valeur={t.recherche} onChange={t.setRecherche} placeholder="Rechercher par nom ou rôle..." />
+      <Affiche limit={t.limit} setLimit={t.setLimit} setPage={t.setPage} />
 
       {succes && <p className="message succes">{succes}</p>}
       {erreurListe && <p className="message erreur">{erreurListe}</p>}
@@ -97,27 +102,34 @@ function Utilisateur({ apiUrl }) {
         <table>
           <thead>
             <tr>
-              <th>#</th><th>Nom d'utilisateur</th><th>Role</th><th>Actions</th>
+              <th>#</th>
+              <Tete cle="nomUtilisateur" label="Nom d'utilisateur" tri={t.tri} setTri={t.setTri} />
+              <Tete cle="role" label="Rôle" tri={t.tri} setTri={t.setTri} />
+              {peutModifier && <th>Actions</th>}
             </tr>
           </thead>
           <tbody>
-            {paginated.map((u, i) => (
+            {t.visible.map((u, i) => (
               <tr key={u.Id_Utilisateur}>
-                <td>{(pageCourante - 1) * limit + i + 1}</td>
+                <td>{(t.pageCourante - 1) * t.limit + i + 1}</td>
                 <td>{u.nomUtilisateur}</td>
                 <td>{u.role}</td>
-                <Actions onEdit={() => ouvrirEdition(u)} onDelete={() => { setErreurAction(''); setASupprimer(u) }} />
+                {peutModifier && (
+                  <Actions onEdit={() => ouvrirEdition(u)} onDelete={() => { setErreurAction(''); setASupprimer(u) }} />
+                )}
               </tr>
             ))}
-            {!chargement && !erreurListe && data.length === 0 && (
-              <tr><td colSpan={4} className="vide">Aucun utilisateur enregistré.</td></tr>
+            {!chargement && !erreurListe && t.taille === 0 && (
+              <tr><td colSpan={nbColonnes} className="vide">
+                {t.recherche ? 'Aucun résultat pour cette recherche.' : 'Aucun utilisateur enregistré.'}
+              </td></tr>
             )}
           </tbody>
         </table>
       </div>
-      <Pagination page={pageCourante} totalPages={totalPages} setPage={setPage} />
+      <Pagination page={t.pageCourante} totalPages={t.totalPages} setPage={t.setPage} />
 
-      {formOuvert && (
+      {formOuvert && peutModifier && (
         <Modal titre={enEdition ? "Modifier l'utilisateur" : 'Nouvel utilisateur'} onClose={fermer}>
           <UtilisateurForm
             key={enEdition ? enEdition.Id_Utilisateur : 'nouveau'}
@@ -130,7 +142,7 @@ function Utilisateur({ apiUrl }) {
         </Modal>
       )}
 
-      {aSupprimer && (
+      {aSupprimer && peutModifier && (
         <ConfirmerSuppression
           titre="Supprimer l'utilisateur"
           description={<>Voulez-vous vraiment supprimer <strong>{aSupprimer.nomUtilisateur}</strong> ?</>}

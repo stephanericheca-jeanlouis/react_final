@@ -1,6 +1,10 @@
 const express = require('express')
 const router = express.Router()
 const db = require('../db')
+const { requireAuth, requireRole } = require('../middleware/auth')
+const { validerPrescription } = require('../validators')
+
+router.use(requireAuth)
 
 const SELECT_BASE = `
   SELECT
@@ -35,7 +39,10 @@ router.get('/', (req, res) => {
   })
 })
 
-router.post('/', (req, res) => {
+router.post('/', requireRole('admin','medecin'), (req, res) => {
+  const _v = validerPrescription(req.body)
+  if (_v) return res.status(400).json({ error: _v })
+
   const { no_consultation, prescription } = req.body
   const sql = 'INSERT INTO prescription (no_consultation, prescription) VALUES (?, ?)'
   db.query(sql, [Number(no_consultation), prescription], (err) => {
@@ -47,7 +54,10 @@ router.post('/', (req, res) => {
   })
 })
 
-router.put('/', (req, res) => {
+router.put('/', requireRole('admin','medecin'), (req, res) => {
+  const _v = validerPrescription(req.body, true)
+  if (_v) return res.status(400).json({ error: _v })
+
   const { no_consultation, ancienne_prescription, prescription } = req.body
 
   if (ancienne_prescription !== undefined) {
@@ -68,7 +78,7 @@ router.put('/', (req, res) => {
   })
 })
 
-router.delete('/', (req, res) => {
+router.delete('/', requireRole('admin','medecin'), (req, res) => {
   const { no_consultation, prescription } = req.body
 
   if (prescription !== undefined) {

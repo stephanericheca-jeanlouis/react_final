@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useNavigate, useLocation, Navigate } from 'react-router'
 import { useAuth } from '../context/useAuth'
+import { apiFetch } from '../api'
 
-function Login({ apiUrl }) {
+function Login() {
   const { utilisateur, connecter } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -21,17 +22,13 @@ function Login({ apiUrl }) {
     setEnvoi(true)
     setErreur('')
     try {
-      const res = await fetch(apiUrl + '/utilisateurs/login', {
+      const res = await apiFetch('/utilisateurs/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          nomUtilisateur: form.nomUtilisateur.trim(),
-          motPasse: form.motPasse
-        })
+        body: JSON.stringify({ nomUtilisateur: form.nomUtilisateur.trim(), motPasse: form.motPasse })
       })
       const corps = await res.json().catch(() => null)
       if (!res.ok) throw new Error(corps?.error || `Erreur ${res.status}`)
-      connecter(corps.utilisateur)
+      connecter(corps.utilisateur, corps.token)
       navigate(retour, { replace: true })
     } catch (err) {
       setErreur(err.message === 'Failed to fetch' ? 'Le serveur ne répond pas.' : err.message)
@@ -48,25 +45,11 @@ function Login({ apiUrl }) {
 
         <label>
           Nom d'utilisateur
-          <input
-            name="nomUtilisateur"
-            value={form.nomUtilisateur}
-            onChange={changer}
-            autoComplete="username"
-            autoFocus
-            required
-          />
+          <input name="nomUtilisateur" value={form.nomUtilisateur} onChange={changer} autoComplete="username" autoFocus required />
         </label>
         <label>
           Mot de passe
-          <input
-            name="motPasse"
-            type="password"
-            value={form.motPasse}
-            onChange={changer}
-            autoComplete="current-password"
-            required
-          />
+          <input name="motPasse" type="password" value={form.motPasse} onChange={changer} autoComplete="current-password" required />
         </label>
 
         {erreur && <p className="message erreur">{erreur}</p>}

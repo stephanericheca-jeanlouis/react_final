@@ -1,6 +1,10 @@
 const express = require('express')
 const router = express.Router()
 const db = require('../db')
+const { requireAuth, requireRole } = require('../middleware/auth')
+const { validerConsultation } = require('../validators')
+
+router.use(requireAuth)
 
 const SELECT_BASE = `
   SELECT
@@ -53,7 +57,10 @@ function nombreOuNull(v) {
   return v !== undefined && v !== '' && v !== null ? Number(v) : null
 }
 
-router.post('/', (req, res) => {
+router.post('/', requireRole('admin','medecin'), (req, res) => {
+  const _v = validerConsultation(req.body)
+  if (_v) return res.status(400).json({ error: _v })
+
   const {
     Id_Patient, Code_Med, Telephone,
     Poids, Taille_cm, Diagnostique, Date_Consultation, Frais
@@ -82,7 +89,10 @@ router.post('/', (req, res) => {
   })
 })
 
-router.put('/:no_Consultation', (req, res) => {
+router.put('/:no_Consultation', requireRole('admin','medecin'), (req, res) => {
+  const _v = validerConsultation(req.body, true)
+  if (_v) return res.status(400).json({ error: _v })
+
   const {
     Id_Patient, Code_Med, Telephone,
     Poids, Taille_cm, Diagnostique, Date_Consultation, Frais
@@ -112,7 +122,7 @@ router.put('/:no_Consultation', (req, res) => {
   })
 })
 
-router.delete('/:no_Consultation', (req, res) => {
+router.delete('/:no_Consultation', requireRole('admin','medecin'), (req, res) => {
   db.query('DELETE FROM consultation WHERE no_Consultation = ?', [Number(req.params.no_Consultation)], (err, result) => {
     if (err) return res.status(500).json({ error: err.message })
     if (result.affectedRows === 0) return res.status(404).json({ error: 'Consultation introuvable' })
