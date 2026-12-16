@@ -37,11 +37,11 @@ function PatientForm({ patient, envoi, erreur, onSubmit, onCancel }) {
       <div className="ligne">
         <label>
           Nom
-          <input name="Nom" value={form.Nom} onChange={changer} maxLength={50} required autoFocus />
+          <input name="Nom" value={form.Nom} onChange={changer} maxLength={50} required autoFocus pattern="[^0-9]*" title="Le nom ne doit pas contenir de chiffre." />
         </label>
         <label>
           Prenom
-          <input name="Prenom" value={form.Prenom} onChange={changer} maxLength={50} required />
+          <input name="Prenom" value={form.Prenom} onChange={changer} maxLength={50} required pattern="[^0-9]*" title="Le prénom ne doit pas contenir de chiffre." />
         </label>
       </div>
       <div className="ligne">
@@ -55,7 +55,7 @@ function PatientForm({ patient, envoi, erreur, onSubmit, onCancel }) {
         </label>
         <label>
           Tel
-          <input name="Tel" type="tel" value={form.Tel} onChange={changer} maxLength={20} placeholder="+509 3712-4589" />
+          <input name="Tel" type="tel" value={form.Tel} onChange={changer} maxLength={20} placeholder="+509 3712-4589" pattern="[0-9+\-\s()]*" title="Le téléphone ne doit contenir que des chiffres, espaces ou les symboles + - ( )." />
         </label>
       </div>
       <label>

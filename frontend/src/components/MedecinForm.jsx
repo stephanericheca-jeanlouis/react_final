@@ -14,48 +14,84 @@ function MedecinForm({ medecin, envoi, erreur, onSubmit, onCancel }) {
 
   const soumettre = e => {
     e.preventDefault()
-    onSubmit({
-      Code_Med: form.Code_Med.trim().toUpperCase(),
+    const corps = {
       Nom: form.Nom.trim(),
       Prenom: form.Prenom.trim(),
       Specialite: form.Specialite.trim(),
       Tel: form.Tel.trim()
-    })
+    }
+    if (enEdition) corps.Code_Med = form.Code_Med
+    onSubmit(corps)
   }
 
   return (
     <form className="formulaire" onSubmit={soumettre}>
-      <div className="ligne">
-        <label>
-          Code <small className="aide">(ex. MED01)</small>
-          <input
-            name="Code_Med"
-            value={form.Code_Med}
-            onChange={changer}
-            maxLength={10}
-            required
-            disabled={enEdition}
-            autoFocus={!enEdition}
-          />
-        </label>
+      {enEdition && (
+        <div className="ligne">
+          <label>
+            Code
+            <input
+              name="Code_Med"
+              value={form.Code_Med}
+              maxLength={10}
+              disabled
+              readOnly
+            />
+          </label>
+          <label>
+            Spécialité
+            <input
+              name="Specialite"
+              value={form.Specialite}
+              onChange={changer}
+              maxLength={50}
+              required
+            />
+          </label>
+        </div>
+      )}
+      {!enEdition && (
         <label>
           Spécialité
-          <input name="Specialite" value={form.Specialite} onChange={changer} maxLength={50} />
+          <input
+            name="Specialite"
+            value={form.Specialite}
+            onChange={changer}
+            maxLength={50}
+            required
+            autoFocus
+          />
         </label>
-      </div>
+      )}
       <div className="ligne">
         <label>
           Nom
-          <input name="Nom" value={form.Nom} onChange={changer} maxLength={50} required autoFocus={enEdition} />
+          <input
+            name="Nom"
+            value={form.Nom}
+            onChange={changer}
+            maxLength={50}
+            required
+            pattern="[^0-9]*"
+            title="Le nom ne doit pas contenir de chiffre."
+          />
         </label>
         <label>
           Prénom
-          <input name="Prenom" value={form.Prenom} onChange={changer} maxLength={50} required />
+          <input
+            name="Prenom"
+            value={form.Prenom}
+            onChange={changer}
+            maxLength={50}
+            required
+            pattern="[^0-9]*"
+            title="Le prénom ne doit pas contenir de chiffre."
+          />
         </label>
       </div>
       <label>
         Téléphone
-        <input name="Tel" type="tel" value={form.Tel} onChange={changer} maxLength={20} />
+        <input name="Tel" type="tel" value={form.Tel} onChange={changer} maxLength={20} pattern="[0-9+\-\s()]*" title="Le téléphone ne doit contenir que des chiffres, espaces ou les symboles + - ( )." />
       </label>
 
       {erreur && <p className="message erreur">{erreur}</p>}

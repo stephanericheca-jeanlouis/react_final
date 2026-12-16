@@ -62,7 +62,7 @@ function ConsultationForm({ consultation, patients, medecins, envoi, erreur, onS
       <div className="ligne">
         <label>
           Téléphone
-          <input name="Telephone" type="tel" value={form.Telephone} onChange={changer} maxLength={15} required />
+          <input name="Telephone" type="tel" value={form.Telephone} onChange={changer} maxLength={15} required pattern="[0-9+\-\s()]*" title="Le téléphone ne doit contenir que des chiffres, espaces ou les symboles + - ( )." />
         </label>
         <label>
           Date
@@ -72,20 +72,20 @@ function ConsultationForm({ consultation, patients, medecins, envoi, erreur, onS
       <div className="ligne">
         <label>
           Poids (kg)
-          <input name="Poids" type="number" step="0.1" min="0" value={form.Poids} onChange={changer} />
+          <input name="Poids" type="number" step="0.1" min="0" value={form.Poids} onChange={changer} required />
         </label>
         <label>
           Taille (cm)
-          <input name="Taille_cm" type="number" step="0.1" min="0" value={form.Taille_cm} onChange={changer} />
+          <input name="Taille_cm" type="number" step="0.1" min="0" value={form.Taille_cm} onChange={changer} required />
         </label>
         <label>
           Frais (HTG)
-          <input name="Frais" type="number" step="0.01" min="0" value={form.Frais} onChange={changer} />
+          <input name="Frais" type="number" step="0.01" min="0" value={form.Frais} onChange={changer} required />
         </label>
       </div>
       <label>
         Diagnostique
-        <textarea name="Diagnostique" value={form.Diagnostique} onChange={changer} rows={3} />
+        <textarea name="Diagnostique" value={form.Diagnostique} onChange={changer} rows={3} required />
       </label>
 
       {erreur && <p className="message erreur">{erreur}</p>}

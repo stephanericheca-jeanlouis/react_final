@@ -31,25 +31,38 @@ router.get('/:Code_Med', (req, res) => {
   })
 })
 
+function genererCodeMed(cb) {
+  db.query(
+    "SELECT Code_Med FROM medecin WHERE Code_Med REGEXP '^MED[0-9]+$' ORDER BY CAST(SUBSTRING(Code_Med, 4) AS UNSIGNED) DESC LIMIT 1",
+    (err, rows) => {
+      if (err) return cb(err)
+      let n = 1
+      if (rows.length > 0) n = parseInt(rows[0].Code_Med.slice(3), 10) + 1
+      cb(null, 'MED' + String(n).padStart(2, '0'))
+    }
+  )
+}
+
 router.post('/', requireRole('admin'), (req, res) => {
   const _v = validerMedecin(req.body)
   if (_v) return res.status(400).json({ error: _v })
 
-  const { Code_Med, Nom, Prenom, Specialite, Tel } = req.body
-  if (!Code_Med || !Nom || !Prenom) {
-    return res.status(400).json({ error: 'Code, nom et prénom sont obligatoires.' })
-  }
-  const sql = 'INSERT INTO medecin (Code_Med, Nom, Prenom, Specialite, Tel) VALUES (?, ?, ?, ?, ?)'
-  db.query(sql, [Code_Med, Nom, Prenom, Specialite || null, Tel || null], (err) => {
-    if (err) {
-      if (err.code === 'ER_DUP_ENTRY') {
-        return res.status(409).json({ error: `Le code ${Code_Med} est déjà utilisé.` })
+  const { Nom, Prenom, Specialite, Tel } = req.body
+
+  genererCodeMed((errCode, Code_Med) => {
+    if (errCode) return res.status(500).json({ error: errCode.message })
+    const sql = 'INSERT INTO medecin (Code_Med, Nom, Prenom, Specialite, Tel) VALUES (?, ?, ?, ?, ?)'
+    db.query(sql, [Code_Med, Nom, Prenom, Specialite, Tel || null], (err) => {
+      if (err) {
+        if (err.code === 'ER_DUP_ENTRY') {
+          return res.status(409).json({ error: `Le code ${Code_Med} est déjà utilisé.` })
+        }
+        return res.status(500).json({ error: err.message })
       }
-      return res.status(500).json({ error: err.message })
-    }
-    res.status(201).json({
-      Code_Med, Nom, Prenom, Specialite: Specialite || null, Tel: Tel || null,
-      message: 'Médecin enregistré avec succès !'
+      res.status(201).json({
+        Code_Med, Nom, Prenom, Specialite, Tel: Tel || null,
+        message: 'Médecin enregistré avec succès !'
+      })
     })
   })
 })
@@ -60,12 +73,12 @@ router.put('/:Code_Med', requireRole('admin'), (req, res) => {
 
   const { Nom, Prenom, Specialite, Tel } = req.body
   const sql = 'UPDATE medecin SET Nom = ?, Prenom = ?, Specialite = ?, Tel = ? WHERE Code_Med = ?'
-  db.query(sql, [Nom, Prenom, Specialite || null, Tel || null, req.params.Code_Med], (err, result) => {
+  db.query(sql, [Nom, Prenom, Specialite, Tel || null, req.params.Code_Med], (err, result) => {
     if (err) return res.status(500).json({ error: err.message })
     if (result.affectedRows === 0) return res.status(404).json({ error: 'Médecin introuvable' })
     res.json({
       Code_Med: req.params.Code_Med, Nom, Prenom,
-      Specialite: Specialite || null, Tel: Tel || null,
+      Specialite, Tel: Tel || null,
       message: 'Médecin modifié avec succès !'
     })
   })

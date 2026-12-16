@@ -1,12 +1,13 @@
 body{
   margin: 0;
   padding: 0;
-  background-color: #ddd7d7;
+  background-color: #f0fdf4;
 }
 
 .entete{
-  background-color: #f2f2f2;
+  background-color: #ffffff;
   padding: 20px 25px;
+  border-bottom: 1px solid #bbf7d0;
 }
 
 header{
@@ -33,19 +34,20 @@ header{
 }
 
 .nav-link:hover{
-  color: #6f6df1;
+  color: #059669;
 }
 
 .nav-link.active{
-  color: #6f6df1;
+  color: #059669;
 }
 
 .container{
   width: 80%;
   margin: auto;
-  background-color: aliceblue;
+  background-color: #ffffff;
   border-radius: 10px;
   padding: 12px 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   margin-top: 30px;
   margin-bottom: 30px;
 }
@@ -66,16 +68,16 @@ td, th{
 }
 
 thead{
-  background-color: black;
-  color: aliceblue;
+  background-color: #065f46;
+  color: #ffffff;
 }
 
 tbody tr:nth-child(even){
-  background-color: #ddd7d7;
+  background-color: #f0fdf4;
 }
 
 tbody tr:hover{
-  background-color: #cfcaca;
+  background-color: #dcfce7;
 }
 
 
@@ -84,7 +86,7 @@ tbody tr:hover{
   justify-content: space-between;
   align-items: center;
   padding-bottom: 12px;
-  border-bottom: 1px solid #b9b6b6;
+  border-bottom: 1px solid #bbf7d0;
 }
 
 h1{
@@ -93,10 +95,10 @@ h1{
 }
 
 .btn-ajout{
-  background-color: #f2f2f2;
-  border: 1px solid #888;
-  border-radius: 3px;
-  color: #6f6df1;
+  background-color: #d1fae5;
+  border: 1px solid #059669;
+  border-radius: 4px;
+  color: #059669;
   font-size: 22px;
   font-weight: bold;
   line-height: 1;
@@ -106,7 +108,7 @@ h1{
 }
 
 .btn-ajout:hover{
-  background-color: #e4e3ff;
+  background-color: #a7f3d0;
 }
 
 .affiche{
@@ -212,7 +214,7 @@ h1{
   max-width: 100%;
   max-height: 90vh;
   overflow-y: auto;
-  background-color: aliceblue;
+  background-color: #ffffff;
   border-radius: 10px;
   padding: 16px 20px 20px;
 }
@@ -223,7 +225,7 @@ h1{
   align-items: center;
   padding-bottom: 10px;
   margin-bottom: 14px;
-  border-bottom: 1px solid #b9b6b6;
+  border-bottom: 1px solid #bbf7d0;
 }
 
 .modal-entete h2{
@@ -272,8 +274,8 @@ h1{
 
 .formulaire input:focus,
 .formulaire select:focus{
-  outline: 2px solid #6f6df1;
-  border-color: #6f6df1;
+  outline: 2px solid #059669;
+  border-color: #059669;
 }
 
 .confirmation{
@@ -298,13 +300,13 @@ h1{
 }
 
 .btn-principal{
-  background-color: black;
-  color: aliceblue;
-  border: 1px solid black;
+  background-color: #065f46;
+  color: #ffffff;
+  border: 1px solid #065f46;
 }
 
 .btn-principal:hover{
-  background-color: #333;
+  background-color: #047857;
 }
 
 .btn-secondaire{
@@ -352,8 +354,8 @@ h1{
 }
 
 .formulaire textarea:focus{
-  outline: 2px solid #6f6df1;
-  border-color: #6f6df1;
+  outline: 2px solid #059669;
+  border-color: #059669;
 }
 
 .aide{
@@ -366,7 +368,7 @@ h1{
 .nav-user{
   margin-left: 40px;
   font-weight: bold;
-  color: #6f6df1;
+  color: #059669;
 }
 
 .btn-deconnexion{
@@ -409,9 +411,10 @@ h1{
 
 .accueil-carte{
   display: block;
-  background-color: aliceblue;
+  background-color: #ffffff;
   border-radius: 10px;
   padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   text-decoration: none;
   color: inherit;
   border: 1px solid transparent;
@@ -419,14 +422,14 @@ h1{
 }
 
 .accueil-carte:hover{
-  border-color: #6f6df1;
+  border-color: #059669;
   transform: translateY(-2px);
 }
 
 .accueil-carte h2{
   margin: 0 0 8px;
   font-size: 22px;
-  color: #6f6df1;
+  color: #059669;
 }
 
 .accueil-carte p{
@@ -449,7 +452,7 @@ h1{
 }
 
 .login-carte{
-  background-color: aliceblue;
+  background-color: #ffffff;
   padding: 28px 30px;
   border-radius: 10px;
   width: 400px;
@@ -491,8 +494,8 @@ h1{
 }
 
 .recherche input:focus{
-  outline: 2px solid #6f6df1;
-  border-color: #6f6df1;
+  outline: 2px solid #059669;
+  border-color: #059669;
 }
 
 th.tri{
@@ -501,11 +504,11 @@ th.tri{
 }
 
 th.tri:hover{
-  background-color: #222;
+  background-color: #064e3b;
 }
 
 .tri-indicateur{
   display: inline-block;
   min-width: 14px;
-  color: #c9c6ff;
+  color: #86efac;
 }
